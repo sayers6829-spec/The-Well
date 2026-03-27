@@ -16,6 +16,8 @@ export function distanceMiles(
     Math.sin(dLat / 2) ** 2 +
     Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
 
-  return 2 * R * Math.asin(Math.sqrt(h));
+  // Guard against tiny floating-point overflow/underflow outside [0, 1].
+  const hClamped = Math.min(1, Math.max(0, h));
+  return 2 * R * Math.asin(Math.sqrt(hClamped));
 }
 
