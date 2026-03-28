@@ -3,17 +3,41 @@ import React from "react";
 const SuccessCurve = ({ logs }: { logs: number[] }) => {
   // logs is an array of 1s (disciplines) and 0s (errors)
   const generatePath = (type: "success" | "failure") => {
+    if (logs.length === 0) return "";
+
     let value = 100; // Starting point (baseline)
-    const step = logs.length > 0 ? 400 / logs.length : 0;
-    return logs
-      .map((point, i) => {
-        const x = i * step;
-        // Geometric progression logic
-        const multiplier = type === "success" ? 1.05 : 0.95;
-        if (point === (type === "success" ? 1 : 0)) {
-          value *= multiplier;
+    const step = 400 / logs.length;
+    const xs: number[] = [];
+    const rawY: number[] = [];
+
+    for (let i = 0; i < logs.length; i++) {
+      const point = logs[i];
+      const multiplier = type === "success" ? 1.05 : 0.95;
+      if (point === (type === "success" ? 1 : 0)) {
+        value *= multiplier;
+      }
+      xs.push(i * step);
+      rawY.push(200 - value);
+    }
+
+    const minR = Math.min(...rawY);
+    const maxR = Math.max(...rawY);
+    const padTop = 8;
+    const padBottom = 12;
+    const yTop = padTop;
+    const yBottom = 200 - padBottom;
+    const band = yBottom - yTop;
+
+    return xs
+      .map((x, i) => {
+        let y: number;
+        if (maxR === minR) {
+          y = (yTop + yBottom) / 2;
+        } else {
+          const t = (rawY[i] - minR) / (maxR - minR);
+          y = yTop + t * band;
         }
-        return `${x},${200 - value}`;
+        return `${x},${y}`;
       })
       .join(" ");
   };
